@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VB Nexus — Tecnologia & Gestão Esportiva</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pr:#0a0a0f;
+  --sec:#111118;
+  --card:#16161f;
+  --bord:#ffffff0f;
+  --gold:#c9a84c;
+  --gold2:#e8c97a;
+  --tx:#f0f0f5;
+  --tx2:#9090a8;
+  --tx3:#505068;
+  --gr:linear-gradient(135deg,#c9a84c,#e8c97a,#c9a84c);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--pr);color:var(--tx);overflow-x:hidden}
+
+/* CURSOR */
+body{cursor:none}
+.cursor{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s}
+.cursor-ring{position:fixed;width:32px;height:32px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .2s ease;opacity:.5}
+
+/* NOISE OVERLAY */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 60px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid transparent;transition:.3s}
+nav.scrolled{background:rgba(10,10,15,.9);backdrop-filter:blur(20px);border-color:var(--bord)}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:3px;background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:40px;list-style:none}
+.nav-links a{color:var(--tx2);text-decoration:none;font-size:13px;letter-spacing:1px;text-transform:uppercase;font-weight:500;transition:.2s}
+.nav-links a:hover{color:var(--gold)}
+.nav-cta{background:var(--gold);color:#000;padding:10px 24px;border-radius:2px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:.2s}
+.nav-cta:hover{background:var(--gold2)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding:0 60px}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 70% 50%,rgba(201,168,76,.06) 0%,transparent 70%)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--bord) 1px,transparent 1px),linear-gradient(90deg,var(--bord) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse at 70% 50%,black 30%,transparent 70%)}
+.hero-content{position:relative;z-index:1;max-width:700px}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gold);padding:6px 16px;border-radius:2px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:32px}
+.hero-tag::before{content:'';width:6px;height:6px;background:var(--gold);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,8vw,7rem);line-height:.95;letter-spacing:2px;margin-bottom:24px}
+.hero h1 em{font-style:normal;background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:17px;color:var(--tx2);line-height:1.7;margin-bottom:40px;font-weight:300;max-width:520px}
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap}
+.btn-primary{background:var(--gold);color:#000;padding:14px 32px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-decoration:none;border-radius:2px;transition:.2s;display:inline-block}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-2px)}
+.btn-outline{border:1px solid var(--bord);color:var(--tx2);padding:14px 32px;font-size:12px;font-weight:500;letter-spacing:2px;text-transform:uppercase;text-decoration:none;border-radius:2px;transition:.2s;display:inline-block}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.hero-visual{position:absolute;right:0;top:50%;transform:translateY(-50%);width:45%;height:100%;display:flex;align-items:center;justify-content:center}
+.hero-hexagon{position:relative;width:400px;height:400px}
+.hex-ring{position:absolute;border:1px solid;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);animation:rotate 20s linear infinite}
+.hex-ring:nth-child(1){width:380px;height:380px;border-color:rgba(201,168,76,.15);animation-duration:25s}
+.hex-ring:nth-child(2){width:280px;height:280px;border-color:rgba(201,168,76,.2);animation-direction:reverse;animation-duration:18s}
+.hex-ring:nth-child(3){width:180px;height:180px;border-color:rgba(201,168,76,.3);animation-duration:12s}
+.hex-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100px;height:100px;background:linear-gradient(135deg,rgba(201,168,76,.2),rgba(201,168,76,.05));border:1px solid rgba(201,168,76,.4);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:3px;color:var(--gold)}
+@keyframes rotate{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.hex-dot{position:absolute;width:6px;height:6px;background:var(--gold);border-radius:50%;top:50%;left:50%}
+.hex-dot:nth-child(5){transform:translate(-50%,-50%) rotate(0deg) translateY(-190px)}
+.hex-dot:nth-child(6){transform:translate(-50%,-50%) rotate(120deg) translateY(-190px)}
+.hex-dot:nth-child(7){transform:translate(-50%,-50%) rotate(240deg) translateY(-190px)}
+
+/* STATS */
+.stats{padding:60px;background:var(--sec);border-top:1px solid var(--bord);border-bottom:1px solid var(--bord)}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:40px;max-width:1000px;margin:0 auto}
+.stat{text-align:center}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:56px;letter-spacing:2px;background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.stat-label{font-size:12px;color:var(--tx3);letter-spacing:2px;text-transform:uppercase;margin-top:8px}
+
+/* SECTION BASE */
+section{padding:100px 60px;position:relative}
+.section-tag{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:16px;font-family:'DM Mono',monospace}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,5vw,4rem);letter-spacing:2px;line-height:1;margin-bottom:20px}
+.section-sub{font-size:15px;color:var(--tx2);line-height:1.7;max-width:560px;font-weight:300}
+
+/* SERVIÇOS */
+.services{background:var(--pr)}
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--bord);margin-top:60px;border:1px solid var(--bord)}
+.service-card{background:var(--pr);padding:40px;transition:.3s;position:relative;overflow:hidden}
+.service-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gr);transform:scaleX(0);transform-origin:left;transition:.4s}
+.service-card:hover{background:var(--card)}
+.service-card:hover::before{transform:scaleX(1)}
+.service-icon{width:48px;height:48px;border:1px solid var(--bord);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:24px;transition:.3s}
+.service-card:hover .service-icon{border-color:var(--gold);background:rgba(201,168,76,.1)}
+.service-title{font-size:18px;font-weight:700;margin-bottom:12px;letter-spacing:.5px}
+.service-desc{font-size:13px;color:var(--tx2);line-height:1.7}
+
+/* SISTEMAS */
+.systems{background:var(--sec)}
+.systems-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:60px;flex-wrap:wrap;gap:20px}
+.systems-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:768px){.systems-grid{grid-template-columns:1fr}}
+.system-card{background:var(--card);border:1px solid var(--bord);border-radius:4px;overflow:hidden;transition:.3s;position:relative}
+.system-card:hover{border-color:rgba(201,168,76,.3);transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.system-top{padding:32px;border-bottom:1px solid var(--bord)}
+.system-badge{display:inline-block;padding:4px 12px;border-radius:2px;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px}
+.badge-gold{background:rgba(201,168,76,.15);color:var(--gold);border:1px solid rgba(201,168,76,.3)}
+.badge-green{background:rgba(26,107,60,.3);color:#4dc88a;border:1px solid rgba(77,200,138,.3)}
+.system-name{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;margin-bottom:8px}
+.system-desc{font-size:13px;color:var(--tx2);line-height:1.6}
+.system-features{padding:24px 32px}
+.system-feat{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--tx2);padding:6px 0;border-bottom:1px solid var(--bord)}
+.system-feat:last-child{border:none}
+.system-feat::before{content:'✓';color:var(--gold);font-weight:700;flex-shrink:0}
+.system-footer{padding:20px 32px;border-top:1px solid var(--bord);display:flex;justify-content:space-between;align-items:center}
+.system-link{color:var(--gold);text-decoration:none;font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:600;display:flex;align-items:center;gap:6px;transition:.2s}
+.system-link:hover{gap:10px}
+
+/* EVENTOS */
+.events{background:var(--pr)}
+.events-content{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-top:60px}
+@media(max-width:768px){.events-content{grid-template-columns:1fr}}
+.events-text .highlight{font-size:15px;color:var(--gold);font-style:italic;margin-bottom:24px;padding-left:20px;border-left:2px solid var(--gold)}
+.events-text p{font-size:14px;color:var(--tx2);line-height:1.8;margin-bottom:16px}
+.events-list{display:flex;flex-direction:column;gap:12px;margin-top:32px}
+.event-item{display:flex;align-items:center;gap:16px;padding:16px;background:var(--card);border:1px solid var(--bord);border-radius:4px;transition:.2s}
+.event-item:hover{border-color:rgba(201,168,76,.2)}
+.event-ico{width:40px;height:40px;background:rgba(201,168,76,.1);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.event-info strong{display:block;font-size:13px;margin-bottom:2px}
+.event-info span{font-size:11px;color:var(--tx3)}
+.events-visual{position:relative}
+.ev-card{background:var(--card);border:1px solid var(--bord);border-radius:4px;padding:32px;position:relative}
+.ev-card::before{content:'JOGO AO VIVO';position:absolute;top:16px;right:16px;font-size:9px;letter-spacing:2px;background:rgba(231,76,60,.15);color:#e74c3c;border:1px solid rgba(231,76,60,.3);padding:3px 8px;border-radius:2px;font-family:'DM Mono',monospace}
+.ev-num{font-family:'Bebas Neue',sans-serif;font-size:64px;background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.ev-label{font-size:11px;color:var(--tx3);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px}
+.ev-bars{display:flex;flex-direction:column;gap:8px}
+.ev-bar-row{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--tx3)}
+.ev-bar{flex:1;height:4px;background:var(--bord);border-radius:2px;overflow:hidden}
+.ev-bar-fill{height:100%;background:var(--gr);border-radius:2px}
+
+/* SOBRE */
+.about{background:var(--sec)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-top:60px}
+@media(max-width:768px){.about-grid{grid-template-columns:1fr}}
+.about-card{background:var(--card);border:1px solid var(--bord);border-radius:4px;padding:40px;position:relative}
+.about-card::after{content:'';position:absolute;bottom:0;left:40px;right:40px;height:1px;background:var(--gr)}
+.founder-name{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;margin-bottom:4px}
+.founder-role{font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px;font-family:'DM Mono',monospace}
+.founder-bio{font-size:13px;color:var(--tx2);line-height:1.8}
+.about-values{display:flex;flex-direction:column;gap:24px}
+.value{padding:20px;border-left:2px solid var(--bord);transition:.3s}
+.value:hover{border-color:var(--gold);padding-left:28px}
+.value-title{font-size:14px;font-weight:700;margin-bottom:6px}
+.value-desc{font-size:12px;color:var(--tx2);line-height:1.6}
+
+/* PARCEIROS */
+.partners{background:var(--pr);text-align:center}
+.partners-row{display:flex;justify-content:center;gap:60px;margin-top:60px;flex-wrap:wrap;align-items:center}
+.partner{opacity:.4;transition:.3s;filter:grayscale(1)}
+.partner:hover{opacity:1;filter:grayscale(0)}
+.partner-name{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:4px;color:var(--tx)}
+.partner-sub{font-size:10px;letter-spacing:2px;color:var(--tx3);text-transform:uppercase;margin-top:4px}
+
+/* CONTATO */
+.contact{background:var(--sec)}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:60px}
+@media(max-width:768px){.contact-grid{grid-template-columns:1fr}}
+.contact-info{display:flex;flex-direction:column;gap:24px}
+.contact-item{display:flex;gap:16px;align-items:flex-start}
+.contact-ico{width:44px;height:44px;border:1px solid var(--bord);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.contact-label{font-size:10px;color:var(--tx3);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;font-family:'DM Mono',monospace}
+.contact-val{font-size:14px;font-weight:500}
+.contact-val a{color:var(--tx);text-decoration:none;transition:.2s}
+.contact-val a:hover{color:var(--gold)}
+.contact-form{display:flex;flex-direction:column;gap:16px}
+.form-field{display:flex;flex-direction:column;gap:6px}
+.form-field label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--tx3);font-family:'DM Mono',monospace}
+.form-field input,.form-field textarea{background:var(--card);border:1px solid var(--bord);padding:14px 16px;color:var(--tx);font-size:13px;font-family:'DM Sans',sans-serif;border-radius:2px;outline:none;transition:.2s;resize:none}
+.form-field input:focus,.form-field textarea:focus{border-color:var(--gold)}
+.form-submit{background:var(--gold);color:#000;border:none;padding:16px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:.2s;font-family:'DM Sans',sans-serif}
+.form-submit:hover{background:var(--gold2)}
+
+/* FOOTER */
+footer{background:var(--pr);border-top:1px solid var(--bord);padding:40px 60px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.footer-copy{font-size:11px;color:var(--tx3)}
+.footer-links{display:flex;gap:24px}
+.footer-links a{font-size:11px;color:var(--tx3);text-decoration:none;letter-spacing:1px;text-transform:uppercase;transition:.2s}
+.footer-links a:hover{color:var(--gold)}
+
+/* ANIMAÇÕES */
+.fade-up{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s ease}
+.fade-up.visible{opacity:1;transform:translateY(0)}
+
+@media(max-width:768px){
+  nav{padding:16px 24px}
+  .nav-links{display:none}
+  .hero{padding:0 24px;padding-top:100px;min-height:auto;padding-bottom:60px}
+  .hero-visual{display:none}
+  section{padding:60px 24px}
+  .stats{padding:40px 24px}
+  footer{padding:24px}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">VB NEXUS</div>
+  <ul class="nav-links">
+    <li><a href="#servicos">Serviços</a></li>
+    <li><a href="#sistemas">Sistemas</a></li>
+    <li><a href="#eventos">Eventos</a></li>
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+  <a href="#contato" class="nav-cta">Fale Conosco</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Tecnologia & Gestão Esportiva</div>
+    <h1>GESTÃO<br>QUE <em>MOVE</em><br>CAMPEONATOS</h1>
+    <p class="hero-sub">Sistemas financeiros inteligentes e organização profissional de eventos de jiu-jitsu. Do lançamento ao pódio, tudo sob controle.</p>
+    <div class="hero-btns">
+      <a href="#sistemas" class="btn-primary">Conheça os Sistemas</a>
+      <a href="#eventos" class="btn-outline">Organização de Eventos</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-hexagon">
+      <div class="hex-ring"></div>
+      <div class="hex-ring"></div>
+      <div class="hex-ring"></div>
+      <div class="hex-dot"></div>
+      <div class="hex-dot"></div>
+      <div class="hex-dot"></div>
+      <div class="hex-center">VBN</div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stats-grid">
+    <div class="stat fade-up">
+      <div class="stat-num">2+</div>
+      <div class="stat-label">Sistemas ativos</div>
+    </div>
+    <div class="stat fade-up">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Cloud & Seguro</div>
+    </div>
+    <div class="stat fade-up">
+      <div class="stat-num">0</div>
+      <div class="stat-label">Custo de licença</div>
+    </div>
+    <div class="stat fade-up">
+      <div class="stat-num">24/7</div>
+      <div class="stat-label">Disponibilidade</div>
+    </div>
+  </div>
+</div>
+
+<!-- SERVIÇOS -->
+<section class="services" id="servicos">
+  <div class="section-tag">// O que fazemos</div>
+  <h2 class="section-title">SOLUÇÕES PARA<br>O ESPORTE</h2>
+  <p class="section-sub">Desenvolvemos tecnologia sob medida para federações, organizadores de eventos e associações esportivas.</p>
+  <div class="services-grid">
+    <div class="service-card fade-up">
+      <div class="service-icon">💻</div>
+      <div class="service-title">Sistemas Financeiros</div>
+      <p class="service-desc">Plataformas personalizadas para gestão financeira completa de eventos e federações. Controle de despesas, recibos digitais, balanço em tempo real e muito mais.</p>
+    </div>
+    <div class="service-card fade-up">
+      <div class="service-icon">🏆</div>
+      <div class="service-title">Organização de Eventos</div>
+      <p class="service-desc">Planejamento e execução completa de campeonatos de jiu-jitsu. Gestão de atletas, premiações, staff, cronograma e logística do evento.</p>
+    </div>
+    <div class="service-card fade-up">
+      <div class="service-icon">📊</div>
+      <div class="service-title">Prestação de Contas</div>
+      <p class="service-desc">Ferramentas de transparência e auditoria para federações. Comprovantes digitais, relatórios públicos e documentação completa para toda a comunidade.</p>
+    </div>
+    <div class="service-card fade-up">
+      <div class="service-icon">🤖</div>
+      <div class="service-title">Inteligência Artificial</div>
+      <p class="service-desc">Geração de ofícios e documentos formais com IA. Textos profissionais para prefeituras, federações e patrocinadores em segundos.</p>
+    </div>
+    <div class="service-card fade-up">
+      <div class="service-icon">📋</div>
+      <div class="service-title">Orçamentos & Contratos</div>
+      <p class="service-desc">Emissão de orçamentos profissionais com papel timbrado. Aprovação gera contrato automático baseado nas leis brasileiras.</p>
+    </div>
+    <div class="service-card fade-up">
+      <div class="service-icon">🥋</div>
+      <div class="service-title">Gestão de Academias <span style="font-size:10px;background:rgba(201,168,76,.15);color:var(--gold);border:1px solid rgba(201,168,76,.3);padding:2px 8px;border-radius:2px;letter-spacing:1px;vertical-align:middle">EM BREVE</span></div>
+      <p class="service-desc">Sistema completo para academias de luta. Controle de graduações, frequência e presença, mensalidades, histórico do aluno e gestão financeira integrada.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SISTEMAS -->
+<section class="systems" id="sistemas">
+  <div class="systems-header">
+    <div>
+      <div class="section-tag">// Plataformas ativas</div>
+      <h2 class="section-title">NOSSOS<br>SISTEMAS</h2>
+    </div>
+    <p class="section-sub" style="max-width:300px">Cada sistema é desenvolvido sob medida para as necessidades específicas do cliente.</p>
+  </div>
+  <div class="systems-grid">
+    <div class="system-card fade-up">
+      <div class="system-top">
+        <span class="system-badge badge-gold">Eventos Esportivos</span>
+        <div class="system-name">BLUFIGHT NEXUS</div>
+        <p class="system-desc">Sistema financeiro completo para organização de eventos de artes marciais. Gestão de staff, recibos digitais e divisão de resultados.</p>
+      </div>
+      <div class="system-features">
+        <div class="system-feat">Dashboard com KPIs e gráficos em tempo real</div>
+        <div class="system-feat">Emissão de recibos com assinatura digital</div>
+        <div class="system-feat">Módulo Pódio para premiações</div>
+        <div class="system-feat">Orçamentos e contratos automáticos</div>
+        <div class="system-feat">Backup automático no Google Drive</div>
+      </div>
+      <div class="system-footer">
+        <a href="https://dickbnu-hub.github.io/vbnexus/VBNexus_v5_Blufight.html" target="_blank" class="system-link">Acessar sistema →</a>
+        <span style="font-size:10px;color:var(--tx3);font-family:'DM Mono',monospace">v5.0</span>
+      </div>
+    </div>
+    <div class="system-card fade-up">
+      <div class="system-top">
+        <span class="system-badge badge-green">Federação Esportiva</span>
+        <div class="system-name">FJJ-SC NEXUS</div>
+        <p class="system-desc">Sistema de gestão financeira e administrativa para a Federação de Jiu-Jitsu de Santa Catarina. Transparência total com prestação de contas pública.</p>
+      </div>
+      <div class="system-features">
+        <div class="system-feat">Ofícios gerados por Inteligência Artificial</div>
+        <div class="system-feat">Comprovantes e consulta de NF-e integrada</div>
+        <div class="system-feat">Prestação de contas pública no Drive</div>
+        <div class="system-feat">Numeração sequencial para auditoria</div>
+        <div class="system-feat">Controle total sem divisão de lucros</div>
+      </div>
+      <div class="system-footer">
+        <a href="https://dickbnu-hub.github.io/fjjsc-nexus/FJJ-SC_Nexus_v1.html" target="_blank" class="system-link">Acessar sistema →</a>
+        <span style="font-size:10px;color:var(--tx3);font-family:'DM Mono',monospace">v1.0</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTOS -->
+<section class="events" id="eventos">
+  <div class="events-content">
+    <div class="events-text">
+      <div class="section-tag">// Organização profissional</div>
+      <h2 class="section-title">EVENTOS<br>DE ALTO<br>NÍVEL</h2>
+      <p class="highlight">"Do planejamento ao pódio, cada detalhe importa."</p>
+      <p>A VB Nexus organiza campeonatos de jiu-jitsu com padrão profissional. Nossa experiência garante que atletas, árbitros e staff tenham a melhor experiência possível.</p>
+      <p>Cada evento é gerenciado com tecnologia própria, garantindo transparência financeira total e operação sem imprevistos.</p>
+      <div class="events-list">
+        <div class="event-item fade-up">
+          <div class="event-ico">🥋</div>
+          <div class="event-info"><strong>Campeonatos de Jiu-Jitsu Gi & No-Gi</strong><span>Regionais, estaduais e abertos</span></div>
+        </div>
+        <div class="event-item fade-up">
+          <div class="event-ico">🏅</div>
+          <div class="event-info"><strong>Gestão completa de staff</strong><span>Árbitros, mesários, staff técnico</span></div>
+        </div>
+        <div class="event-item fade-up">
+          <div class="event-ico">📍</div>
+          <div class="event-info"><strong>Blumenau — Santa Catarina</strong><span>Atendemos todo o estado</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="events-visual fade-up">
+      <div class="ev-card">
+        <div class="ev-num">1300+</div>
+        <div class="ev-label">Atletas por evento</div>
+        <div class="ev-bars">
+          <div class="ev-bar-row">
+            <span style="width:80px">Inscrições</span>
+            <div class="ev-bar"><div class="ev-bar-fill" style="width:92%"></div></div>
+            <span>92%</span>
+          </div>
+          <div class="ev-bar-row">
+            <span style="width:80px">Pagamentos</span>
+            <div class="ev-bar"><div class="ev-bar-fill" style="width:87%"></div></div>
+            <span>87%</span>
+          </div>
+          <div class="ev-bar-row">
+            <span style="width:80px">Satisfação</span>
+            <div class="ev-bar"><div class="ev-bar-fill" style="width:98%"></div></div>
+            <span>98%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section class="about" id="sobre">
+  <div class="section-tag">// Quem somos</div>
+  <h2 class="section-title">VB NEXUS</h2>
+  <div class="about-grid">
+    <div class="about-card fade-up">
+      <div class="founder-name">Cristiano Duarte<br>Villas Boas</div>
+      <div class="founder-role">// Fundador & CEO</div>
+      <p class="founder-bio">Empreendedor do universo das artes marciais, Cristiano une a paixão pelo jiu-jitsu com visão tecnológica. Fundou a VB Nexus para resolver um problema real: a falta de ferramentas profissionais para gestão de eventos esportivos no Brasil.</p>
+      <p class="founder-bio" style="margin-top:16px">Com expertise em organização de competições e gestão de federações, desenvolveu sistemas que já movimentam centenas de lançamentos por evento com total transparência e controle.</p>
+    </div>
+    <div class="about-values fade-up">
+      <div class="value">
+        <div class="value-title">Transparência Total</div>
+        <div class="value-desc">Cada centavo documentado. Sistemas com prestação de contas pública e auditoria completa para federações e organizadores.</div>
+      </div>
+      <div class="value">
+        <div class="value-title">Tecnologia Sob Medida</div>
+        <div class="value-desc">Nenhum sistema genérico. Cada plataforma é desenvolvida especificamente para as necessidades do cliente, do zero.</div>
+      </div>
+      <div class="value">
+        <div class="value-title">Custo Acessível</div>
+        <div class="value-desc">Infraestrutura em serviços gratuitos do Google e GitHub. Alto padrão sem mensalidades ou contratos de software.</div>
+      </div>
+      <div class="value">
+        <div class="value-title">Suporte Contínuo</div>
+        <div class="value-desc">Atualizações constantes e suporte direto com o desenvolvedor. Sua operação nunca para por falta de suporte.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARCEIROS -->
+<section class="partners" id="parceiros">
+  <div class="section-tag" style="text-align:center">// Parceiros & Clientes</div>
+  <h2 class="section-title">CONFIANÇA<br>QUE MOVE</h2>
+  <div class="partners-row">
+    <div class="partner fade-up">
+      <div class="partner-name">BLUFIGHT</div>
+      <div class="partner-sub">Eventos Esportivos</div>
+    </div>
+    <div style="color:var(--bord);font-size:40px">·</div>
+    <div class="partner fade-up">
+      <div class="partner-name">FJJ-SC</div>
+      <div class="partner-sub">Federação de Jiu-Jitsu SC</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section class="contact" id="contato">
+  <div class="section-tag">// Entre em contato</div>
+  <h2 class="section-title">VAMOS<br>TRABALHAR<br>JUNTOS</h2>
+  <div class="contact-grid">
+    <div class="contact-info fade-up">
+      <p style="font-size:15px;color:var(--tx2);line-height:1.7;margin-bottom:16px">Quer um sistema personalizado para sua federação ou evento? Fale com a VB Nexus.</p>
+      <div class="contact-item">
+        <div class="contact-ico">📱</div>
+        <div><div class="contact-label">WhatsApp</div>
+        <div class="contact-val"><a href="https://wa.me/5547992185217">(47) 99218-5217</a></div></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-ico">✉</div>
+        <div><div class="contact-label">E-mail</div>
+        <div class="contact-val"><a href="mailto:dickbnu@gmail.com">dickbnu@gmail.com</a></div></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-ico">📍</div>
+        <div><div class="contact-label">Localização</div>
+        <div class="contact-val">Blumenau — Santa Catarina</div></div>
+      </div>
+    </div>
+    <div class="contact-form fade-up">
+      <div class="form-field">
+        <label>Nome</label>
+        <input type="text" placeholder="Seu nome completo">
+      </div>
+      <div class="form-field">
+        <label>E-mail</label>
+        <input type="email" placeholder="seu@email.com">
+      </div>
+      <div class="form-field">
+        <label>Mensagem</label>
+        <textarea rows="4" placeholder="Descreva sua necessidade..."></textarea>
+      </div>
+      <button class="form-submit" onclick="enviarWA()">Enviar pelo WhatsApp →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">VB NEXUS</div>
+  <div class="footer-copy">© 2026 VB Nexus — Blumenau, SC</div>
+  <div class="footer-links">
+    <a href="https://dickbnu-hub.github.io/vbnexus/VBNexus_v5_Blufight.html" target="_blank">Blufight</a>
+    <a href="https://dickbnu-hub.github.io/fjjsc-nexus/FJJ-SC_Nexus_v1.html" target="_blank">FJJ-SC</a>
+    <a href="mailto:dickbnu@gmail.com">Contato</a>
+  </div>
+</footer>
+
+<script>
+// Cursor
+var cur=document.getElementById('cursor');
+var ring=document.getElementById('cursorRing');
+document.addEventListener('mousemove',function(e){
+  cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
+  setTimeout(function(){ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';},80);
+});
+document.querySelectorAll('a,button').forEach(function(el){
+  el.addEventListener('mouseenter',function(){ring.style.transform='translate(-50%,-50%) scale(1.8)';ring.style.opacity='.8';});
+  el.addEventListener('mouseleave',function(){ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.opacity='.5';});
+});
+
+// Nav scroll
+window.addEventListener('scroll',function(){
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50);
+});
+
+// Fade up
+var observer=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:.1});
+document.querySelectorAll('.fade-up').forEach(function(el){observer.observe(el);});
+
+// WhatsApp form
+function enviarWA(){
+  var nome=document.querySelector('.contact-form input[type=text]').value;
+  var email=document.querySelector('.contact-form input[type=email]').value;
+  var msg=document.querySelector('.contact-form textarea').value;
+  if(!nome||!msg){alert('Preencha nome e mensagem');return;}
+  var texto=encodeURIComponent('Olá VB Nexus!\n\nNome: '+nome+'\nE-mail: '+email+'\n\nMensagem: '+msg);
+  window.open('https://wa.me/5547992185217?text='+texto,'_blank');
+}
+</script>
+</body>
+</html>
